@@ -1,0 +1,11 @@
+; REQUIRES: flow-mpc
+; RUN: test -s %flows/mpc/signoff.tar.gz
+; RUN: test -s %flows/mpc/cores/case1_counter/signoff.tar.gz && test -s %flows/mpc/cores/case2_alu/signoff.tar.gz && test -s %flows/mpc/cores/case3_shift/signoff.tar.gz
+; All four projects must finish and satisfy their quality gates.
+; RUN: %jq -s -e 'length == 4 and all(.[]; (.steps | length > 0) and all(.steps[]; .state == "Success" and .checklist_status.blocked == false))' %flows/mpc/default/home/flow.json %flows/mpc/cores/*/default/home/flow.json
+; RUN: %jq -s -e 'length == 4 and all(.[]; [.checklist[] | select(.category == "quality_gate")] | length > 0 and all(.[]; .state == "pass" and .blocked == false))' %flows/mpc/default/home/checklist.json %flows/mpc/cores/*/default/home/checklist.json
+; The top must retain the three macro instances and all twenty signal pads.
+; RUN: synthesis_dir=$(%jq -er '[.steps[] | select(.name == "synthesis")] | last | .directory' %flows/mpc/default/home/flow.json)
+; RUN: %jq -e '.modules["\\top"].num_cells_by_type | .case1_counter == 1 and .case2_alu == 1 and .case3_shift == 1 and .PDISDU == 10 and .PDBSDU == 10' "%flows/mpc/default/$synthesis_dir/feature/synthesis_stat.json"
+; Every selected scenario carries all three max and min macro models.
+; RUN: %jq -e '[.["sta.liberty"][] | select(has("min_path"))] | length == 5 and all(.[]; (.min_path | length) == 3 and ([.path[] | select(contains("/cores/"))] | length) == 3)' %flows/mpc/macro_handoff.json

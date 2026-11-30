@@ -1,0 +1,104 @@
+# prepare.sh supplies the absolute IO definition path before running.
+# It also builds cores/ and appends their fresh LEF and Liberty outputs.
+# The IO/EMIR allowances below match the reference flow test; see README.md.
+[design]
+name = "mpc"
+top = "top"
+rtl = [
+    "src/top.v",
+]
+sdc = "constraints/timing_inputs.tcl"
+clock_port = "clock"
+frequency_mhz = 20.0
+
+[pdk]
+name = "ics55"
+root = ""
+
+[pdk.overrides]
+libs = [
+    "IP/STD_cell/ICsprout55_SC9T_BASIC_SVT/liberty/ICsprout55_9TSVT_ss_v1p08_125c_basic_nldm.lib",
+    "IP/STD_cell/ICsprout55_SC9T_BASIC_LVT/liberty/ICsprout55_9TLVT_ss_v1p08_125c_basic_nldm.lib",
+    "IP/STD_cell/ICsprout55_SC9T_BASIC_HVT/liberty/ICsprout55_9THVT_ss_v1p08_125c_basic_nldm.lib",
+    "IP/IO/liberty/ic055l_gpio3p3v_cdg_ss_v1p08_v2p97_125c_nldm.lib",
+]
+lefs = [
+    "IP/STD_cell/ICsprout55_SC9T_BASIC_SVT/lef/ICsprout55_9TSVT_basic.lef",
+    "IP/STD_cell/ICsprout55_SC9T_BASIC_LVT/lef/ICsprout55_9TLVT_basic.lef",
+    "IP/STD_cell/ICsprout55_SC9T_BASIC_HVT/lef/ICsprout55_9THVT_basic.lef",
+    "IP/IO/lef/IC055L_GPIO3P3V_CDG_6M.lef",
+    "IP/IO/lef/IC055L_PAD_1P6M_5IM_T4M2.lef",
+]
+
+[flow]
+preset = "rtl2gds"
+lec_engine = "kepler_formal"
+skip_steps = [
+    "diff_opt",
+]
+
+[params.geometry]
+snapshot = false
+
+[params.floorplan]
+core_margin = [
+    150.0,
+    150.0,
+]
+
+[params.floorplan.io_placer]
+mode = "io_cell"
+
+[params.floorplan.io_placer.io_cell]
+definition_file_path = ""
+
+[params.floorplan.pdn_generator]
+global_connect = [
+    { net_name = "VDD", instance_pin_name = "VDD", is_power = true },
+    { net_name = "VSS", instance_pin_name = "VSS", is_power = false },
+    { net_name = "VDD", instance_pin_name = "VNW", is_power = true },
+    { net_name = "VSS", instance_pin_name = "VPW", is_power = false },
+    { net_name = "VDDD", instance_pin_name = "VDDD", is_power = true },
+    { net_name = "VSSD", instance_pin_name = "VSSD", is_power = false },
+    { net_name = "POC", instance_pin_name = "POC", is_power = false },
+    { net_name = "VDD", instance_pin_name = "vdd_stripe_generate", is_power = true },
+    { net_name = "VSS", instance_pin_name = "vss_stripe_generate", is_power = false },
+]
+core_ground_net = "VSS"
+core_power_net = "VDD"
+
+[params.floorplan.pdn_generator.io_core_connect]
+enable = true
+nets = [
+    "VDD",
+    "VSS",
+]
+fail_on_unresolved = false
+
+[params.floorplan.macro_placer]
+macro_placement_halo = 30.0
+
+[params.emir]
+allow_unmapped_pg_pins = true
+
+[params.emir.supply_ground_pins]
+VDD = "VSS"
+VDDD = "VSSD"
+
+# Keep Liberty as an array value: ecc param apply replaces sta.liberty.
+[params.sta]
+liberty = [
+    {"corner" = "MAX", "temperature" = 125, "path" = ["IP/STD_cell/ICsprout55_SC9T_BASIC_HVT/liberty/ICsprout55_9THVT_ss_v1p08_125c_basic_nldm.lib", "IP/STD_cell/ICsprout55_SC9T_BASIC_LVT/liberty/ICsprout55_9TLVT_ss_v1p08_125c_basic_nldm.lib", "IP/STD_cell/ICsprout55_SC9T_BASIC_SVT/liberty/ICsprout55_9TSVT_ss_v1p08_125c_basic_nldm.lib", "IP/IO/liberty/ic055l_gpio3p3v_cdg_ss_v1p08_v2p97_125c_nldm.lib"]},
+    {"corner" = "WCL", "temperature" = -40, "path" = ["IP/STD_cell/ICsprout55_SC9T_BASIC_HVT/liberty/ICsprout55_9THVT_ss_v1p08_-40c_basic_nldm.lib", "IP/STD_cell/ICsprout55_SC9T_BASIC_LVT/liberty/ICsprout55_9TLVT_ss_v1p08_-40c_basic_nldm.lib", "IP/STD_cell/ICsprout55_SC9T_BASIC_SVT/liberty/ICsprout55_9TSVT_ss_v1p08_-40c_basic_nldm.lib", "IP/IO/liberty/ic055l_gpio3p3v_cdg_ss_v1p08_v2p97_m40c_nldm.lib"]},
+    {"corner" = "TYP", "temperature" = 25, "path" = ["IP/STD_cell/ICsprout55_SC9T_BASIC_HVT/liberty/ICsprout55_9THVT_tt_v1p2_25c_basic_nldm.lib", "IP/STD_cell/ICsprout55_SC9T_BASIC_LVT/liberty/ICsprout55_9TLVT_tt_v1p2_25c_basic_nldm.lib", "IP/STD_cell/ICsprout55_SC9T_BASIC_SVT/liberty/ICsprout55_9TSVT_tt_v1p2_25c_basic_nldm.lib", "IP/IO/liberty/ic055l_gpio3p3v_cdg_tt_v1p20_v3p30_25c_nldm.lib"]},
+    {"corner" = "MIN", "temperature" = -40, "path" = ["IP/STD_cell/ICsprout55_SC9T_BASIC_HVT/liberty/ICsprout55_9THVT_ff_v1p32_-40c_basic_nldm.lib", "IP/STD_cell/ICsprout55_SC9T_BASIC_LVT/liberty/ICsprout55_9TLVT_ff_v1p32_-40c_basic_nldm.lib", "IP/STD_cell/ICsprout55_SC9T_BASIC_SVT/liberty/ICsprout55_9TSVT_ff_v1p32_-40c_basic_nldm.lib", "IP/IO/liberty/ic055l_gpio3p3v_cdg_ff_v1p32_v3p63_m40c_nldm.lib"]},
+    {"corner" = "ML", "temperature" = 125, "path" = ["IP/STD_cell/ICsprout55_SC9T_BASIC_HVT/liberty/ICsprout55_9THVT_ff_v1p32_125c_basic_nldm.lib", "IP/STD_cell/ICsprout55_SC9T_BASIC_LVT/liberty/ICsprout55_9TLVT_ff_v1p32_125c_basic_nldm.lib", "IP/STD_cell/ICsprout55_SC9T_BASIC_SVT/liberty/ICsprout55_9TSVT_ff_v1p32_125c_basic_nldm.lib", "IP/IO/liberty/ic055l_gpio3p3v_cdg_ff_v1p32_v3p63_125c_nldm.lib"]},
+]
+
+[params.macro]
+placements = [
+    { instance = "u_case2", x = 180.0, y = 180.0, orientation = "R0" },
+    { instance = "u_case3", x = 472.0, y = 180.0, orientation = "R0" },
+    { instance = "u_case1", x = 180.0, y = 504.8, orientation = "R0" },
+]
+manual_placement = true

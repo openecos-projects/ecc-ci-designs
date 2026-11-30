@@ -1,0 +1,22 @@
+[design]
+name = "case3_shift"
+top = "case3_shift"
+rtl = [
+    "src/case3_shift.v",
+]
+sdc = "../../constraints/timing_inputs.tcl"
+clock_port = "clock"
+frequency_mhz = 20.0
+
+[pdk]
+name = "ics55"
+root = ""
+
+[flow]
+preset = "rtl2gds"
+skip_steps = [
+    "diff_opt",
+]
+
+[params.geometry]
+snapshot = false
