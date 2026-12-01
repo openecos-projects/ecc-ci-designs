@@ -1,0 +1,7 @@
+; REQUIRES: flow-mpw
+; RUN: test -s %flows/mpw/signoff.tar.gz
+; RUN: %jq -e '(.steps | length > 0) and all(.steps[]; .state == "Success" and .checklist_status.blocked == false)' %flows/mpw/default/home/flow.json
+; RUN: %jq -e '[.checklist[] | select(.category == "quality_gate")] | length > 0 and all(.[]; .state == "pass" and .blocked == false)' %flows/mpw/default/home/checklist.json
+; Pin the IO-cell coverage: ten inputs and ten outputs survive synthesis.
+; RUN: synthesis_dir=$(%jq -er '[.steps[] | select(.name == "synthesis")] | last | .directory' %flows/mpw/default/home/flow.json)
+; RUN: %jq -e '.modules["\\top"].num_cells_by_type | .PDISDU == 10 and .PDBSDU == 10' "%flows/mpw/default/$synthesis_dir/feature/synthesis_stat.json"

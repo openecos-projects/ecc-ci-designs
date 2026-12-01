@@ -1,0 +1,22 @@
+[design]
+name = "case1_counter"
+top = "case1_counter"
+rtl = [
+    "src/case1_counter.v",
+]
+sdc = "../../constraints/timing_inputs.tcl"
+clock_port = "clock"
+frequency_mhz = 20.0
+
+[pdk]
+name = "ics55"
+root = ""
+
+[flow]
+preset = "rtl2gds"
+skip_steps = [
+    "diff_opt",
+]
+
+[params.geometry]
+snapshot = false

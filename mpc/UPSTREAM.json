@@ -1,0 +1,12 @@
+{
+  "source": "/nfs/share/home/zengzhisheng/test/run_1129",
+  "inputs_sha256": {
+    "src/top.v": "c27ae62af6515521b66724165467b5c40783cbf4c92679694e0eecac1390431a",
+    "constraints/timing_inputs.tcl": "d24aa17aa3c140a64dcce5aa6156975d59f98d92cb2ad4d4960e2623a7f97966",
+    "inputs/io_cell_definition.json": "a02b9d41be8cbb8fb61fda148ca84ecc9a31fc8ee344951db2a763baeaac7acf",
+    "cores/case1_counter/src/case1_counter.v": "52c79237b888a03f2df79224367f989a3889a045346a30bbb72d2ccc2e426505",
+    "cores/case2_alu/src/case2_alu.v": "68fa6d2a26813ca3fd2dc52425041cfc6434a354354e450579f000c5619a260e",
+    "cores/case3_shift/src/case3_shift.v": "43e6404d8d371d870e2cb1ebc8ca7edaa15770d85db28bba9baeee031c46f3ed"
+  },
+  "notes": "Input snapshots only; implementation outputs are rebuilt by CI."
+}

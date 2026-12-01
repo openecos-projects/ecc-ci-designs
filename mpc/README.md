@@ -1,0 +1,45 @@
+# MPC core-to-chip regression
+
+One CI job runs these projects in order:
+
+1. Build `cores/case1_counter`, `cores/case2_alu`, and `cores/case3_shift`
+   concurrently through Harden and signoff export.
+2. Read each core's actual Harden directory from `home/flow.json`, then its
+   `timing_models/manifest.json`. Require a LEF, default Liberty, and max/min
+   models for `TYP/25/TYPICAL` and `MIN/-40/{Cworst,RCworst,Cbest,RCbest}`.
+3. Append those views to the top's standard-cell/IO libraries and run the top
+   through the normal ECC runner and signoff export.
+
+`prepare.sh`/`prepare.py` implement the first two stages and the configuration
+handoff. They require Python 3.11+ and the preparation-aware ECC
+`nix/scripts/run-designs.sh`. A failed core, failed signoff export, missing
+model or unexpected timing scenario prevents the top from running. Existing
+workspaces are rejected, and macro model paths must stay inside the current
+core's workspace. No reference workspace or checked-in macro output is used.
+
+The top and cores all target 20 MHz on `clock`. `src/top.v` is the supplied
+integration snapshot: bus connections are expanded to match Harden's scalar
+macro ports. Manual placement retains the reference's three fixed positions
+and 30 µm halo. Top placement checks remain enabled as generated core sizes
+may change with tool versions.
+
+The runner produces:
+
+```text
+<out-root>/mpc/
+├── cores/<core>/default/       # current core workspace
+├── cores/<core>/run.log
+├── cores/<core>/signoff.tar.gz
+├── macro_handoff.json          # exact LEF/LIB and scenario paths applied
+├── default/                   # top workspace
+└── signoff.tar.gz              # top signoff archive
+```
+
+`mpc.lit` checks all four flows and their quality gates, all four archives,
+the three retained macro instances, twenty IO cells, and five max/min macro
+model groups. The IO power/EMIR allowances and Sizer VT-group limitation
+described in [the MPW README](../mpw/README.md) also apply to this top.
+
+Inputs come from `/nfs/share/home/zengzhisheng/test/run_1129/inputs`;
+`UPSTREAM.json` records their hashes. Only source inputs and portable
+configuration are committed.

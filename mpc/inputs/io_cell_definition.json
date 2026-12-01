@@ -1,0 +1,20 @@
+{
+  "corner": {"master": "PCORNER"},
+  "signal_masters": ["PDISDU", "PDBSDU"],
+  "power_members": [
+    {"master": "PVDD1", "pin": "VDD", "net_pattern": ["VDD"]},
+    {"master": "PVSS1", "pin": "VSS", "net_pattern": ["VSS"]},
+    {"master": "PVSS2", "pin": "VSSD", "net_pattern": ["VSSD"]},
+    {"master": "PVDD2", "pin": "VDDD", "net_pattern": ["VDDD"]},
+    {"master": "PVDDPOC", "pin": "POC", "net_pattern": ["POC"]}
+  ],
+  "filler_masters": [
+    {"master": "PFILL10", "width_micron": 10},
+    {"master": "PFILL5", "width_micron": 5},
+    {"master": "PFILL1", "width_micron": 1},
+    {"master": "PFILL01", "width_micron": 0.1},
+    {"master": "PFILL001", "width_micron": 0.01},
+    {"master": "PFILL0005", "width_micron": 0.005},
+    {"master": "PFILL0001", "width_micron": 0.001}
+  ]
+}

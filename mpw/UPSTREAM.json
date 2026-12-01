@@ -1,0 +1,9 @@
+{
+  "source": "/nfs/share/home/zengzhisheng/test/run_1129",
+  "inputs_sha256": {
+    "src/top.v": "709fa7883a04248f744e5fcfc8a2fed24ac0123d8875de21f40fe0031ac8eeae",
+    "constraints/timing_inputs.tcl": "d24aa17aa3c140a64dcce5aa6156975d59f98d92cb2ad4d4960e2623a7f97966",
+    "inputs/io_cell_definition.json": "a02b9d41be8cbb8fb61fda148ca84ecc9a31fc8ee344951db2a763baeaac7acf"
+  },
+  "notes": "Input snapshots only; implementation outputs are rebuilt by CI."
+}
