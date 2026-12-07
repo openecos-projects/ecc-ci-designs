@@ -17,7 +17,7 @@ model or unexpected timing scenario prevents the top from running. Existing
 workspaces are rejected, and macro model paths must stay inside the current
 core's workspace. No reference workspace or checked-in macro output is used.
 
-The top and cores all target 20 MHz on `clock`. `src/top.v` is the supplied
+The ICS55 9T (v2.0.0) top and cores all target 20 MHz on `clock`. `src/top.v` is the supplied
 integration snapshot: bus connections are expanded to match Harden's scalar
 macro ports. Manual placement retains the reference's three fixed positions
 and 30 µm halo. Top placement checks remain enabled as generated core sizes
@@ -37,8 +37,11 @@ The runner produces:
 
 `mpc.lit` checks all four flows and their quality gates, all four archives,
 the three retained macro instances, twenty IO cells, and five max/min macro
-model groups. The IO power/EMIR allowances and Sizer VT-group limitation
-described in [the MPW README](../mpw/README.md) also apply to this top.
+model groups. The IO power and EMIR allowances also apply to this top.
+Sprint A's `ecc-sizer` fix (`7d7739e8`) excludes non-standard-cell IO and
+macros from 3-VT grouping. The historical `preplace` failure can still occur
+on CI jobs pinned to older Sizer builds until the pin is updated.
+See [the MPW README](../mpw/README.md) for the reference settings and run history.
 
 Inputs come from `/nfs/share/home/zengzhisheng/test/run_1129/inputs`;
 `UPSTREAM.json` records their hashes. Only source inputs and portable

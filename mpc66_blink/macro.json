@@ -1,0 +1,9 @@
+{
+  "describe": "ICS55 9T mpc66-v1 smoke macro",
+  "interface": "mpc66-v1",
+  "cell": "mpc66_blink",
+  "top": "mpc66_blink",
+  "rtl": {
+    "sources": ["src/mpc66_blink.v"]
+  }
+}

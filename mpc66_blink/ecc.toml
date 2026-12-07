@@ -1,0 +1,19 @@
+[design]
+name = "mpc66_blink"
+top = "mpc66_blink"
+rtl = ["src/mpc66_blink.v"]
+clock_port = "clock"
+frequency_mhz = 50.0
+
+[pdk]
+name = "ics55"
+root = ""
+
+[flow]
+preset = "rtl2gds"
+
+[params.floorplan]
+core_util = 0.45
+
+[params.cts]
+max_fanout = 6
