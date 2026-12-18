@@ -20,7 +20,7 @@ directly in `ecc.toml`.
 [`mpw`](mpw/README.md) runs a complete chip with 20 IO cells at 20 MHz.
 [`mpc`](mpc/README.md) builds three cores in parallel, exports their macro
 views, and then runs the chip top with those freshly generated LEF and
-five-scenario max/min Liberty models. The cores live inside `mpc/cores/`,
+thirteen-scenario max/min Liberty models. The cores live inside `mpc/cores/`,
 so MPC is one CI matrix entry with an explicit dependency barrier.
 
 Run a design with:
