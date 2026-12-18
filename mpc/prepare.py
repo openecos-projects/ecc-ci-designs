@@ -11,9 +11,13 @@ import tomllib
 
 
 CORES = ("case1_counter", "case2_alu", "case3_shift")
-SCENARIOS = {("TYP", 25, "TYPICAL")} | {
-    ("MIN", -40, rc) for rc in ("Cworst", "RCworst", "Cbest", "RCbest")
-}
+SCENARIOS = (
+    {("MAX", 125, rc) for rc in ("Cworst", "RCworst")}
+    | {("WCL", -40, rc) for rc in ("Cworst", "RCworst")}
+    | {("TYP", 25, "TYPICAL")}
+    | {("MIN", -40, rc) for rc in ("Cworst", "RCworst", "Cbest", "RCbest")}
+    | {("ML", 125, rc) for rc in ("Cworst", "RCworst", "Cbest", "RCbest")}
+)
 
 
 def macro_outputs(project):
@@ -89,14 +93,18 @@ def build_core(ecc, project):
 def handoff_parameters(config, handoff, root):
     base = config["pdk"]["overrides"]
     liberty = copy.deepcopy(config["params"]["sta"]["liberty"])
-    min_base = next(group for group in liberty if group["corner"] == "MIN")
+    bases = {group["corner"]: copy.deepcopy(group) for group in liberty}
     for corner, temperature, rc in sorted(SCENARIOS):
         if corner == "TYP":
             group = next(group for group in liberty if group["corner"] == "TYP")
         else:
-            group = copy.deepcopy(min_base)
+            group = copy.deepcopy(bases[corner])
             group["rc_corner"] = rc
-            liberty.append(group)
+        if group["temperature"] != temperature:
+            raise RuntimeError(
+                f"{corner}: expected temperature {temperature}, "
+                f"got {group['temperature']}"
+            )
         group["path"].extend(
             handoff[name]["models"][(corner, temperature, rc)]["path"] for name in CORES
         )
@@ -104,6 +112,8 @@ def handoff_parameters(config, handoff, root):
             handoff[name]["models"][(corner, temperature, rc)]["min_path"]
             for name in CORES
         ]
+        if corner != "TYP":
+            liberty.append(group)
     return {
         "pdk.lefs": base["lefs"] + [handoff[name]["lef"] for name in CORES],
         "pdk.libs": base["libs"] + [handoff[name]["lib"] for name in CORES],
@@ -152,7 +162,7 @@ def main(ecc, root):
         raise RuntimeError("MPC top parameter configuration failed")
     (root / "macro_handoff.json").write_text(json.dumps(values, indent=2) + "\n")
     print(
-        "PASS MPC preparation (three fresh macros, five max/min timing scenarios)",
+        "PASS MPC preparation (three fresh macros, thirteen max/min timing scenarios)",
         flush=True,
     )
 

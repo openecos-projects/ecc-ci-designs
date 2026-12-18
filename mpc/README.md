@@ -6,7 +6,10 @@ One CI job runs these projects in order:
    concurrently through Harden and signoff export.
 2. Read each core's actual Harden directory from `home/flow.json`, then its
    `timing_models/manifest.json`. Require a LEF, default Liberty, and max/min
-   models for `TYP/25/TYPICAL` and `MIN/-40/{Cworst,RCworst,Cbest,RCbest}`.
+   models for all thirteen `ics55-v2` scenarios.
+   - `MAX/125` and `WCL/-40` with `Cworst` and `RCworst`
+   - `TYP/25` with `TYPICAL`
+   - `MIN/-40` and `ML/125` with `Cworst`, `RCworst`, `Cbest`, and `RCbest`
 3. Append those views to the top's standard-cell/IO libraries and run the top
    through the normal ECC runner and signoff export.
 
@@ -36,7 +39,7 @@ The runner produces:
 ```
 
 `mpc.lit` checks all four flows and their quality gates, all four archives,
-the three retained macro instances, twenty IO cells, and five max/min macro
+the three retained macro instances, twenty IO cells, and thirteen max/min macro
 model groups. The IO power/EMIR allowances and Sizer VT-group limitation
 described in [the MPW README](../mpw/README.md) also apply to this top.
 

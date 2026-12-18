@@ -83,12 +83,12 @@ class MacroHandoffTest(unittest.TestCase):
         return subprocess.CompletedProcess(args, 0)
 
     def test_handoff_waits_for_all_exports_and_matches_scenarios(self):
-        before = (self.root / "ecc.toml").read_text()
+        config = tomllib.loads((self.root / "ecc.toml").read_text())
         with patch.object(prepare.subprocess, "run", side_effect=self.fake_ecc):
             prepare.main("/test/ecc", self.root)
         values = json.loads((self.root / "macro_handoff.json").read_text())
         self.assertEqual(values, self.applied)
-        base = tomllib.loads(before)["pdk"]["overrides"]
+        base = config["pdk"]["overrides"]
         for field, extension in (("lefs", "lef"), ("libs", "lib")):
             expected = base[field] + [
                 str(
@@ -102,14 +102,29 @@ class MacroHandoffTest(unittest.TestCase):
             ]
             self.assertEqual(values[f"pdk.{field}"], expected)
         selected = [group for group in values["sta.liberty"] if "min_path" in group]
-        self.assertEqual(len(selected), 5)
+        self.assertEqual(len(selected), 13)
+        worst = {"Cworst", "RCworst"}
+        all_rc = worst | {"Cbest", "RCbest"}
+        expected_rc = {
+            ("MAX", 125): worst,
+            ("WCL", -40): worst,
+            ("TYP", 25): {"TYPICAL"},
+            ("MIN", -40): all_rc,
+            ("ML", 125): all_rc,
+        }
+        actual_rc = {}
+        bases = {group["corner"]: group for group in config["params"]["sta"]["liberty"]}
         for group in selected:
             corner = group["corner"]
             rc = group.get("rc_corner", "TYPICAL")
+            actual_rc.setdefault((corner, group["temperature"]), set()).add(rc)
+            self.assertEqual(group["temperature"], bases[corner]["temperature"])
             for field, suffix in (("path", ""), ("min_path", "_min")):
+                base_paths = bases[corner]["path"] if field == "path" else []
                 self.assertEqual(
-                    group[field][-3:],
-                    [
+                    group[field],
+                    base_paths
+                    + [
                         str(
                             self.root
                             / "cores"
@@ -122,6 +137,20 @@ class MacroHandoffTest(unittest.TestCase):
                         for name in prepare.CORES
                     ],
                 )
+        self.assertEqual(actual_rc, expected_rc)
+
+    def test_rejects_mismatched_base_temperature(self):
+        config = tomllib.loads((self.root / "ecc.toml").read_text())
+        liberty = config["params"]["sta"]["liberty"]
+        ml = next(group for group in liberty if group["corner"] == "ML")
+        ml["temperature"] = -40
+        handoff = {}
+        for name in prepare.CORES:
+            project = self.root / "cores" / name
+            self.core_outputs(project)
+            handoff[name] = prepare.macro_outputs(project)
+        with self.assertRaisesRegex(RuntimeError, "ML: expected temperature 125"):
+            prepare.handoff_parameters(config, handoff, self.root)
 
     def test_failed_core_blocks_top_configuration(self):
         def fail_one(args, **kwargs):

@@ -8,4 +8,4 @@
 ; RUN: synthesis_dir=$(%jq -er '[.steps[] | select(.name == "synthesis")] | last | .directory' %flows/mpc/default/home/flow.json)
 ; RUN: %jq -e '.modules["\\top"].num_cells_by_type | .case1_counter == 1 and .case2_alu == 1 and .case3_shift == 1 and .PDISDU == 10 and .PDBSDU == 10' "%flows/mpc/default/$synthesis_dir/feature/synthesis_stat.json"
 ; Every selected scenario carries all three max and min macro models.
-; RUN: %jq -e '[.["sta.liberty"][] | select(has("min_path"))] | length == 5 and all(.[]; (.min_path | length) == 3 and ([.path[] | select(contains("/cores/"))] | length) == 3)' %flows/mpc/macro_handoff.json
+; RUN: %jq -e '[.["sta.liberty"][] | select(has("min_path"))] | length == 13 and all(.[]; (.min_path | length) == 3 and ([.path[] | select(contains("/cores/"))] | length) == 3)' %flows/mpc/macro_handoff.json
