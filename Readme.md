@@ -20,7 +20,7 @@ directly in `ecc.toml`.
 
 [`mpw`](mpw/README.md) runs a complete chip with 20 IO cells at 20 MHz.
 Two CI entries cover MPC on 9T. [`mpc`](mpc/README.md) builds three cores
-in parallel and passes their LEF and five-scenario max/min Liberty models
+in parallel and passes their LEF and thirteen-scenario max/min Liberty models
 to the hierarchical chip top. The cores live inside `mpc/cores/`, so the
 chip and its dependencies run in one matrix entry.
 [`mpc66_blink`](mpc66_blink/README.md) hardens a standalone five-port

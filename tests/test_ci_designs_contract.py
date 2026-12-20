@@ -226,11 +226,14 @@ class PrepareTest(unittest.TestCase):
 def make_ics55_9t_pdk(root):
     files = {
         "VERSION": "ics55-v2\n",
+        "IP/IO/gds/IC055L_GPIO3P3V_CDG_6M_0901.gds": "gds\n",
+        "IP/IO/gds/IC055L_PAD_1P6M_5IM_T4M2.gds": "gds\n",
         "prtech/techLEF/N551P6M_ecos.lef": "VERSION 5.8 ;\n",
         "techfile/icsprout55.layermap": "# Synthetic layer map for preflight\n",
     }
     for vt in VT_FLAVORS:
         flavor = f"IP/STD_cell/ICsprout55_SC9T_BASIC_{vt}"
+        files[f"{flavor}/gds/ICsprout55_9T{vt}_basic.gds"] = "gds\n"
         files[f"{flavor}/lef/ICsprout55_9T{vt}_basic.lef"] = "VERSION 5.8 ;\n"
         files[f"{flavor}/liberty/ICsprout55_9T{vt}_ss_v1p08_125c_basic_nldm.lib"] = (
             f"library(test_{vt}) {{ }}\n"
@@ -257,7 +260,7 @@ class LiveMpcCliTest(unittest.TestCase):
             "ECC_PDK_ROOT": str(pdk),
         }
         offline_ecc = [UV, "run", "--offline", "--no-project", "--python", "3.11"]
-        for package in ("typer", "pydantic", "pyjson5", "pyyaml", "tomli-w", "rosettakit", "packaging"):
+        for package in ("click", "typer", "pydantic", "pyjson5", "pyyaml", "tomli-w", "rosettakit", "packaging"):
             offline_ecc.extend(["--with", package])
         # This checkout exposes the CLI module as chipcompiler.cli.main.
         offline_ecc.extend(["python", "-m", "chipcompiler.cli.main"])
