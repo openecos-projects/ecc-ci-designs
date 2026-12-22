@@ -231,13 +231,22 @@ def make_ics55_9t_pdk(root):
         "prtech/techLEF/N551P6M_ecos.lef": "VERSION 5.8 ;\n",
         "techfile/icsprout55.layermap": "# Synthetic layer map for preflight\n",
     }
+    for rc in ("TYP", "RCbest", "RCworst", "Cbest", "Cworst"):
+        files[f"techfile/itf/ICsprout55_{rc}.itf"] = "# Synthetic process file\n"
+        files[f"techfile/signoff/ICsprout55_{rc}.captab"] = "# Synthetic capacitance table\n"
+    # ics55-9t-standard includes both the core and STA NLDM corners.
+    standard_corners = (
+        "ss_v1p08_125c", "tt_v1p2_25c", "ff_v1p32_-40c",
+        "ss_v1p08_-40c", "ff_v1p32_125c",
+    )
     for vt in VT_FLAVORS:
         flavor = f"IP/STD_cell/ICsprout55_SC9T_BASIC_{vt}"
         files[f"{flavor}/gds/ICsprout55_9T{vt}_basic.gds"] = "gds\n"
         files[f"{flavor}/lef/ICsprout55_9T{vt}_basic.lef"] = "VERSION 5.8 ;\n"
-        files[f"{flavor}/liberty/ICsprout55_9T{vt}_ss_v1p08_125c_basic_nldm.lib"] = (
-            f"library(test_{vt}) {{ }}\n"
-        )
+        for corner in standard_corners:
+            files[f"{flavor}/liberty/ICsprout55_9T{vt}_{corner}_basic_nldm.lib"] = (
+                f"library(test_{vt}) {{ }}\n"
+            )
     for name, content in files.items():
         path = root / name
         path.parent.mkdir(parents=True, exist_ok=True)
