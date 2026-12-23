@@ -6,6 +6,10 @@ input `io_in`, and two 66-bit outputs `io_out` and `io_oe`. Active-high
 asynchronous reset clears all output enables. Otherwise bits 0–15 drive
 a heartbeat, a selectable-rate blink pattern, and a registered input echo.
 
+The 15% floorplan target reserves space for IO buffers inserted after synthesis.
+Each active output enable drives a separate 0.2 pF load through a `BUFX8_9TSVT`
+cell during synthesis. RTL simulation uses the same enable values directly.
+
 From an ECC checkout, run the design and its signoff checks:
 
 ```bash

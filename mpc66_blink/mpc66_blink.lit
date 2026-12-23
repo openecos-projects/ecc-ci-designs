@@ -5,4 +5,4 @@
 ; RUN: %jq -e '.mpc.contract_version == "mpc66_v1" and .mpc.interface_name == "mpc66-v1" and .mpc.cell_name == "mpc66_blink" and .base_design.clock == "clock"' "%flows/mpc66_blink/project.json"
 ; RUN: %jq -e '.interface == "mpc66-v1" and .cell == "mpc66_blink"' "%flows/mpc66_blink/macro.json"
 ; RUN: synthesis_dir=$(%jq -er '[.steps[] | select(.name == "synthesis")] | last | .directory' "%flows/mpc66_blink/default/home/flow.json")
-; RUN: %jq -e '.modules | has("\\mpc66_blink")' "%flows/mpc66_blink/default/$synthesis_dir/feature/synthesis_stat.json"
+; RUN: %jq -e '.modules["\\mpc66_blink"].num_cells_by_type.BUFX8_9TSVT >= 16' "%flows/mpc66_blink/default/$synthesis_dir/feature/synthesis_stat.json"

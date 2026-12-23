@@ -17,7 +17,7 @@ module mpc66_blink (
   output wire [65:0] io_out,
   output wire [65:0] io_oe
 );
-  localparam [65:0] OUTPUT_MASK = 66'h0000_0000_0000_0000_FFFF;
+  localparam [65:0] OUTPUT_MASK = 66'hFFFF;
 
   reg        heartbeat;
   reg [23:0] div_cnt;
@@ -56,5 +56,17 @@ module mpc66_blink (
   end
 
   assign io_out = {50'd0, echo_reg, blink_pattern, heartbeat};
-  assign io_oe  = reset ? 66'b0 : OUTPUT_MASK;
+  wire [65:0] oe_value = reset ? 66'b0 : OUTPUT_MASK;
+`ifdef SYNTHESIS
+  // Keep one 9T driver per active pin. A shared enable would drive 16 x 0.2 pF.
+  genvar bit_index;
+  generate
+    for (bit_index = 0; bit_index < 16; bit_index = bit_index + 1) begin : g_oe
+      BUFX8_9TSVT u_oe (.A(oe_value[bit_index]), .Y(io_oe[bit_index]));
+    end
+  endgenerate
+  assign io_oe[65:16] = oe_value[65:16];
+`else
+  assign io_oe = oe_value;
+`endif
 endmodule

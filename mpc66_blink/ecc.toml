@@ -13,7 +13,7 @@ root = ""
 preset = "rtl2gds"
 
 [params.floorplan]
-core_util = 0.45
+core_util = 0.15
 
 [params.cts]
 max_fanout = 6
