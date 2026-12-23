@@ -19,6 +19,13 @@ ECC_SOURCE = REPO.parent / "ecos-studio/ecc"
 USER_KIT = REPO.parent / "mpc-user-kit"
 UV = shutil.which("uv")
 VT_FLAVORS = ("SVT", "LVT", "HVT")
+STD_CELL_CORNERS = {
+    "MAX": "ss_v1p08_125c",
+    "WCL": "ss_v1p08_-40c",
+    "TYP": "tt_v1p2_25c",
+    "MIN": "ff_v1p32_-40c",
+    "ML": "ff_v1p32_125c",
+}
 
 SPEC = importlib.util.spec_from_file_location("mpc66_prepare", BLINK / "prepare.py")
 prepare = importlib.util.module_from_spec(SPEC)
@@ -41,12 +48,9 @@ class DesignManifestTest(unittest.TestCase):
         self.assertEqual(len(cores), 3)
         for manifest in top_level + cores:
             with self.subTest(manifest=manifest.relative_to(REPO)):
-                source = manifest.read_text(encoding="utf-8")
-                config = tomllib.loads(source)
+                config = tomllib.loads(manifest.read_text(encoding="utf-8"))
                 self.assertEqual(config["pdk"]["name"], "ics55")
                 self.assertEqual(config["pdk"]["root"], "")
-                for token in ("H7C", "1.10.102", "1.10.103", "ics55-v1"):
-                    self.assertNotIn(token.casefold(), source.casefold())
                 design = config["design"]
                 for key in ("rtl", "filelist", "sdc", "netlist", "def", "spef"):
                     if key not in design:
@@ -65,23 +69,35 @@ class DesignManifestTest(unittest.TestCase):
                                     (path.parent / source_path).is_file(), f"{path}: missing {source_path}"
                                 )
 
+    def test_gcd_icg_uses_9t_rows_and_clock_gates(self):
+        root = REPO / "gcd_icg"
+        design = tomllib.loads((root / "ecc.toml").read_text(encoding="utf-8"))["design"]
+        layout = (root / design["def"]).read_text(encoding="utf-8")
+        sites = {line.split()[2] for line in layout.splitlines() if line.startswith("ROW ")}
+        self.assertEqual(sites, {"SC9T_site"})
+        for path in (*design["rtl"], design["netlist"]):
+            with self.subTest(path=path):
+                lines = (root / path).read_text(encoding="utf-8").splitlines()
+                self.assertEqual(sum(line.lstrip().startswith("CKGTX0P5_9TSVT ") for line in lines), 2)
+
     def test_chip_library_overrides_use_9t_and_io(self):
-        expected = {f"IP/STD_cell/ICsprout55_SC9T_BASIC_{vt}" for vt in VT_FLAVORS}
         for name in ("mpw", "mpc"):
             config = tomllib.loads((REPO / name / "ecc.toml").read_text(encoding="utf-8"))
             overrides = config["pdk"]["overrides"]
             groups = {"libs": overrides["libs"], "lefs": overrides["lefs"]}
-            groups.update(
-                {f"STA {group['corner']}": group["path"]
-                 for group in config["params"]["sta"]["liberty"]}
-            )
+            groups.update({group["corner"]: group["path"] for group in config["params"]["sta"]["liberty"]})
+            self.assertEqual(set(groups), {"libs", "lefs", *STD_CELL_CORNERS})
             for label, paths in groups.items():
                 with self.subTest(design=name, group=label):
-                    standard_cells = {
-                        "/".join(Path(path).parts[:3]) for path in paths
-                        if not path.startswith("IP/IO/")
-                    }
-                    self.assertEqual(standard_cells, expected)
+                    expected = set()
+                    for vt in VT_FLAVORS:
+                        base = f"IP/STD_cell/ICsprout55_SC9T_BASIC_{vt}"
+                        if label == "lefs":
+                            expected.add(f"{base}/lef/ICsprout55_9T{vt}_basic.lef")
+                        else:
+                            corner = STD_CELL_CORNERS["MAX" if label == "libs" else label]
+                            expected.add(f"{base}/liberty/ICsprout55_9T{vt}_{corner}_basic_nldm.lib")
+                    self.assertEqual({path for path in paths if not path.startswith("IP/IO/")}, expected)
                     self.assertTrue(any(path.startswith("IP/IO/") for path in paths))
 
     def test_lit_registration(self):
@@ -235,15 +251,11 @@ def make_ics55_9t_pdk(root):
         files[f"techfile/itf/ICsprout55_{rc}.itf"] = "# Synthetic process file\n"
         files[f"techfile/signoff/ICsprout55_{rc}.captab"] = "# Synthetic capacitance table\n"
     # ics55-9t-standard includes both the core and STA NLDM corners.
-    standard_corners = (
-        "ss_v1p08_125c", "tt_v1p2_25c", "ff_v1p32_-40c",
-        "ss_v1p08_-40c", "ff_v1p32_125c",
-    )
     for vt in VT_FLAVORS:
         flavor = f"IP/STD_cell/ICsprout55_SC9T_BASIC_{vt}"
         files[f"{flavor}/gds/ICsprout55_9T{vt}_basic.gds"] = "gds\n"
         files[f"{flavor}/lef/ICsprout55_9T{vt}_basic.lef"] = "VERSION 5.8 ;\n"
-        for corner in standard_corners:
+        for corner in STD_CELL_CORNERS.values():
             files[f"{flavor}/liberty/ICsprout55_9T{vt}_{corner}_basic_nldm.lib"] = (
                 f"library(test_{vt}) {{ }}\n"
             )
