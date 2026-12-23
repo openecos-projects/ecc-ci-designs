@@ -81,7 +81,7 @@ macro_placement_halo = 30.0
 [params.emir]
 allow_unmapped_pg_pins = true
 
-[params.emir.supply_ground_pins]
+[params.emir.supply_ground_nets]
 VDD = "VSS"
 VDDD = "VSSD"
 
