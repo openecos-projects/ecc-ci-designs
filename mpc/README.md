@@ -40,8 +40,8 @@ The runner produces:
 
 `mpc.lit` checks all four flows and their quality gates, all four archives,
 the three retained macro instances, twenty IO cells, and thirteen max/min macro
-model groups. The IO power/EMIR allowances and Sizer VT-group limitation
-described in [the MPW README](../mpw/README.md) also apply to this top.
+model groups. The IO power/EMIR allowances described in
+[the MPW README](../mpw/README.md) also apply to this top.
 
 Inputs come from `/nfs/share/home/zengzhisheng/test/run_1129/inputs`;
 `UPSTREAM.json` records their hashes. Only source inputs and portable
