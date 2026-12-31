@@ -1,6 +1,5 @@
 # ECC timing input: five TOML strings containing SDC commands.
-# Same clock and IO commands as constraints/gcd_icg.sdc, on the v2 port names
-# (the mapped v2 netlist drops the trailing underscore from every data port).
+# The clock and IO constraints use the mapped 9T netlist's port names.
 
 primary_clocks = '''
 create_clock -name clk -period 10 -waveform {0 5} [get_ports {clk}]

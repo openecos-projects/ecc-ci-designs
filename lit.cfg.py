@@ -2,11 +2,11 @@
 #
 # Each design directory (<name>/ecc.toml + rtl + checks/*.check + <name>.lit)
 # is a self-contained ECC project. This suite only checks workspaces produced
-# beforehand by ecc's nix/scripts/run_designs.sh; a design without a produced
+# beforehand by ecc's nix/scripts/run-designs.sh; a design without a produced
 # workspace reports UNSUPPORTED, not FAIL.
 #
 # Run (from the ecc repo checkout):
-#   ECC_FLOW_WORKSPACES=<out-root> bash nix/scripts/signoff_lit.sh <this-repo>
+#   ECC_FLOW_WORKSPACES=<out-root> bash nix/scripts/signoff-lit.sh <this-repo>
 
 import os
 from pathlib import Path
@@ -26,12 +26,12 @@ flows = os.environ.get("ECC_FLOW_WORKSPACES") or ""
 config.substitutions.append(("%filecheck", os.environ.get("FILECHECK") or "filecheck"))
 config.substitutions.append(("%jq", os.environ.get("JQ") or "jq"))
 
-# CSV gate export lives in the ecc repo; signoff_lit.sh exports ECC_REPO_ROOT.
+# CSV gate export lives in the ecc repo. signoff-lit.sh exports ECC_REPO_ROOT.
 repo = os.environ.get("ECC_REPO_ROOT") or ""
 if repo:
     scripts = Path(repo) / "nix" / "scripts"
     config.substitutions.append(
-        ("%export_csv", os.environ.get("ECC_EXPORT_SIGNOFF_CSV") or str(scripts / "export_signoff_csv.sh"))
+        ("%export_csv", os.environ.get("ECC_EXPORT_SIGNOFF_CSV") or str(scripts / "export-signoff-csv.sh"))
     )
     config.substitutions.append(
         ("%spec", os.environ.get("ECC_SIGNOFF_CSV_SPEC") or str(_ROOT / "profiles" / "signoff.yml"))
