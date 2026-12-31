@@ -14,9 +14,6 @@ root = ""
 
 [flow]
 preset = "rtl2gds"
-skip_steps = [
-    "diff_opt",
-]
 
 [params.geometry]
 snapshot = false

@@ -33,9 +33,6 @@ lefs = [
 [flow]
 preset = "rtl2gds"
 lec_engine = "kepler_formal"
-skip_steps = [
-    "diff_opt",
-]
 
 [params.geometry]
 snapshot = false
