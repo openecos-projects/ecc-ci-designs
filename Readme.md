@@ -11,7 +11,7 @@ default PDK is ICS55 9T (v2.0.0).
 
 The five ysyx cores (`Bstage` through `Fstage`) use the `NPC` top module,
 the `clock` port, and the ICS55 `rtl2gds` flow with a 50 MHz target and
-35% core utilization. Each core runs as a separate project with its
+26%–35% per-design `core_util`. Each core runs as a separate project with its
 SystemVerilog sources under `src/`; the multi-file cores list them through
 `src/filelist.f`, while the single-file `Fstage-scpu` core names its source
 directly in `ecc.toml`.

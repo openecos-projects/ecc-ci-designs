@@ -1,2 +1,4 @@
 ; REQUIRES: flow-Fstage-scpu
 ; RUN: test -s %flows/Fstage-scpu/signoff.tar.gz
+; RUN: %jq -e '(.steps | length > 0) and all(.steps[]; .state == "Success" and .checklist_status.blocked == false)' %flows/Fstage-scpu/default/home/flow.json
+; RUN: %jq -e '[.checklist[] | select(.category == "quality_gate")] | length > 0 and all(.[]; .state == "pass" and .blocked == false)' %flows/Fstage-scpu/default/home/checklist.json

@@ -1,5 +1,7 @@
 ; REQUIRES: flow-gcd_icg
 ; RUN: test -s %flows/gcd_icg/signoff.tar.gz
+; RUN: %jq -e '(.steps | length > 0) and all(.steps[]; .state == "Success" and .checklist_status.blocked == false)' %flows/gcd_icg/default/home/flow.json
+; RUN: %jq -e '[.checklist[] | select(.category == "quality_gate")] | length > 0 and all(.[]; .state == "pass" and .blocked == false)' %flows/gcd_icg/default/home/checklist.json
 ; RUN: test "$(zgrep -Ec '^[[:space:]]*CKGTX0P5_9TSVT[[:space:]]' %flows/gcd_icg/default/*_synthesis_yosys/output/gcd_icg_synthesis.v.gz)" = 2
 ; Step directories carry flow-position prefixes; use the recorded directory.
 ; RUN: synthesis_dir=$(%jq -er '[.steps[] | select(.name == "synthesis")] | last | .directory' %flows/gcd_icg/default/home/flow.json)

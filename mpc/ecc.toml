@@ -73,7 +73,7 @@ nets = [
 fail_on_unresolved = false
 
 [params.floorplan.macro_placer]
-macro_placement_halo = 30.0
+macro_placement_halo = 20.0
 
 [params.emir]
 allow_unmapped_pg_pins = true

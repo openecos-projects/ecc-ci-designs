@@ -17,3 +17,6 @@ core_util = 0.25
 
 [params.cts]
 max_fanout = 6
+
+[params.sta]
+max_parallel_corners = 2

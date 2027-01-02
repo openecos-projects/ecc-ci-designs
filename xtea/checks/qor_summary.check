@@ -1,5 +1,5 @@
 CHECK: "tool": "yosys"
-CHECK: "step": "Synthesis"
+CHECK: "step": "synthesis"
 CHECK: "design": "xtea"
 CHECK: "analysis_status": "valid"
 CHECK: "quality_status": "pass"
